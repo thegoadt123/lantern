@@ -1,0 +1,122 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lantern</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%23f2a93b%22/%3E%3Cpath%20d%3D%22M16%205c5%206%208%209.500%208%2014a8%208%200%200%201-16%200c0-4.500%203-8%208-14z%22%20fill%3D%22%23221a0c%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2220%22%20r%3D%223.500%22%20fill%3D%22%23fff3d6%22/%3E%3C/svg%3E"><style>
+:root{--bg:#f7f6f3;--side:#eeece6;--card:#fff;--ink:#22211e;--mut:#6f6c64;--line:#dbd8cf;--acc:#f2a93b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#212121;--side:#181818;--card:#2e2e2e;--ink:#ececec;--mut:#a3a3a3;--line:#404040;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+input,textarea,button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.5rem .75rem}
+button{cursor:pointer}button:hover{filter:brightness(1.1)}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.go{background:var(--acc);border-color:var(--acc);color:#221a0c;font-weight:600}[hidden]{display:none!important}
+h1{display:flex;gap:.5rem;align-items:center;font-size:1.3rem;margin:0 0 .5rem}h1 svg{width:30px;height:30px}
+#auth{max-width:22rem;margin:12vh auto;padding:1rem;display:grid;gap:.6rem}
+#app{display:grid;grid-template-columns:16rem minmax(0,1fr);height:100dvh}#app.closed{grid-template-columns:minmax(0,1fr)}.closed nav{display:none!important}
+nav{background:var(--side);padding:.75rem;overflow:auto;display:flex;flex-direction:column;gap:.25rem;min-height:0}
+nav button{background:none;border:0;text-align:left;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav button:hover{background:var(--card)}#gear{margin-top:auto}
+main{display:flex;flex-direction:column;min-height:0;padding:.75rem 1rem}#side{align-self:flex-start;background:none;border:0}
+#log,#panel,#send,#note,#del{width:100%;max-width:46rem;margin-inline:auto}
+#log{flex:1;overflow:auto}#log:empty::before{content:"What can I help with?";display:block;text-align:center;margin-top:22vh;font:2rem Georgia,serif}
+.m{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 1.25rem}
+.user{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:.6rem 1rem;width:fit-content;max-width:80%;margin-left:auto}
+#note{min-height:1.6rem;color:var(--mut);margin-block:.25rem}
+#send{display:flex;align-items:flex-end;gap:.5rem;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:.5rem}
+#text{flex:1;resize:none;border:0;background:none}#send button{width:2.6rem;height:2.6rem;border-radius:50%;padding:0}
+#del{background:none;border:0;color:var(--mut);font-size:.85rem}
+#panel{flex:1;overflow:auto}#panel label{display:block;margin-bottom:.7rem}#panel input:not([type=checkbox]),#panel textarea,#panel select{display:block;width:100%}
+.mem{display:flex;gap:.5rem;justify-content:space-between;margin:.4rem 0}#addm{display:flex;gap:.5rem}#addm input{flex:1}
+@media(max-width:640px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:35dvh 65dvh}#app.closed{grid-template-rows:100dvh}}
+#list button{width:100%}.acts{display:flex;gap:.25rem;margin:-1rem 0 1.25rem}.user+.acts{justify-content:flex-end}.acts button{background:none;border:0;color:var(--mut);font-size:.8rem;padding:.2rem .4rem}#tools{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin:.35rem 0}#tools button{font-size:.85rem}
+pre{background:#161616;color:#eee;padding:.75rem;border-radius:10px;overflow:auto;white-space:pre}.bar{display:flex;gap:.5rem;margin:.25rem 0}.bar button{font-size:.8rem}iframe{width:100%;height:20rem;background:#fff;border:1px solid var(--line);border-radius:10px}#tools label{font-size:.85rem;align-self:center}
+#login{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto;display:grid;place-content:center;justify-items:stretch;gap:.75rem;padding:1rem;grid-template-columns:minmax(0,22rem);justify-content:center;text-align:center}#login h1{justify-content:center}#login h2{font:400 2rem/1.25 Georgia,serif;margin:0}#login input,#login button{width:100%;padding:.75rem}#mail{display:grid;gap:.5rem}
+</style><svg hidden><symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#f2a93b"/><path d="M16 5c5 6 8 9.500 8 14a8 8 0 0 1-16 0c0-4.500 3-8 8-14z" fill="#221a0c"/><circle cx="16" cy="20" r="3.500" fill="#fff3d6"/></symbol></svg>
+<div id="login"><h1><svg aria-hidden="true"><use href="#logo"/></svg>Lantern</h1><h2>Ask, learn and build</h2>
+<button id="google">Continue with Google</button><form id="mail"><input id="email" type="email" aria-label="Email" placeholder="Enter your email" required><button class="go">Email me a sign-in link</button></form>
+<button id="guest">Continue without an account</button><p id="msg" role="status"></p></div>
+<div id="app"><nav><h1><svg aria-hidden="true"><use href="#logo"/></svg>Lantern</h1><button id="new" class="go">New chat</button><input id="find" type="search" placeholder="Search chats" aria-label="Search chats"><div id="list" style="display:contents"></div><button id="gear">Settings and memory</button><button id="out">Sign out</button></nav>
+<main><button id="side" aria-label="Show or hide sidebar">☰</button>
+<div id="panel" hidden><h2>Settings</h2><label>AI name<input id="ai" maxlength="30"></label><label>Personality<textarea id="style" rows="3" maxlength="500"></textarea></label>
+<label>Memory, one thing per line<textarea id="memory" rows="5" maxlength="2000"></textarea></label><button id="save" class="go">Save</button>
+<p>Chats and settings stay in this browser. Nothing is sent to the site owner. The Speak button may send your voice to your browser maker to turn it into text.</p></div>
+<div id="log"></div><p id="note" role="status">The first message downloads the AI model (a large file, so use Wi-Fi). This small AI can be wrong.</p>
+<form id="send"><textarea id="text" rows="2" aria-label="Message" placeholder="Write a message" required></textarea><button class="go" aria-label="Send">↑</button></form>
+<div id="tools"><label><input type="checkbox" id="code"> Code mode</label><button id="stop" hidden>Stop</button><button id="file">Attach text file</button><button id="mic">Speak</button><button id="ren">Rename</button><button id="exp">Download chat</button><button id="del" hidden>Delete this chat</button></div><input id="pick" type="file" accept=".txt,.md,.py,.lua,.js,.html,.css,.json,.csv" hidden></main></div>
+<script type="module">
+const $=id=>document.getElementById(id),MODEL='Llama-3.2-1B-Instruct-q4f32_1-MLC';
+let data={chats:[],ai:'Lantern',style:'Friendly and clear.',memory:''},chat=null,engine=null,busy=false;
+let KEY='lantern';const blank={...data};
+function load(){try{data={...blank,chats:[],...JSON.parse(localStorage.getItem(KEY))}}catch{}}
+load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch{$('note').textContent='This browser could not save your chats.'}};
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;e.className=cls||'';return e}
+function view(set){$('panel').hidden=!set;for(const i of ['log','send','note'])$(i).hidden=set;for(const i of ['del','ren','exp'])$(i).hidden=set||!chat;$('file').hidden=$('mic').hidden=set}
+function list(){const q=$('find').value.toLowerCase();
+ $('list').replaceChildren(...data.chats.filter(c=>(c.title+c.messages.map(m=>m.content).join(' ')).toLowerCase().includes(q)).map(c=>{const b=el('button',c.title);b.onclick=()=>show(c);return b}))}
+function btn(label,fn){const b=el('button',label);b.type='button';b.onclick=fn;return b}
+function save_as(text,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function render(m){const box=el('div','','m '+m.role);if(m.role!=='assistant'){box.textContent=m.content;return box}
+ m.content.split('```').forEach((part,i)=>{if(!(i%2)){if(part.trim())box.append(el('div',part.trim()));return}
+  const nl=part.indexOf('\n'),lang=part.slice(0,nl).trim().toLowerCase(),code=part.slice(nl+1),bar=el('div','','bar'),wrap=el('div','');
+  const ext={html:'html',lua:'lua',luau:'lua',python:'py',javascript:'js',js:'js',css:'css'}[lang]||'txt';
+  bar.append(btn('Copy code',()=>navigator.clipboard.writeText(code)),btn('Download',()=>save_as(code,'code.'+ext)));
+  if(ext==='html')bar.append(btn('Preview',()=>{const old=wrap.querySelector('iframe');if(old){old.remove();return}
+   const f=document.createElement('iframe');f.sandbox='allow-scripts';f.title='Preview';f.srcdoc=code;wrap.append(f)}));
+  wrap.append(bar,el('pre',code));box.append(wrap)});
+ return box}
+function show(c){if(busy)return;chat=c;view(false);speechSynthesis?.cancel();const log=$('log');log.replaceChildren();
+ (c?c.messages:[]).forEach((m,i)=>{const a=el('div','','acts');
+  a.append(btn('Copy',()=>navigator.clipboard.writeText(m.content)));
+  if(m.role==='assistant')a.append(btn('Read aloud',()=>{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(m.content))}));
+  if(i===c.messages.length-1)a.append(btn(m.role==='assistant'?'Regenerate':'Try again',()=>{if(m.role==='assistant')c.messages.pop();save();run()}));
+  log.append(render(m),a)});
+ list();log.scrollTop=1e9}
+async function run(){
+ if(!navigator.gpu){$('note').textContent='This browser cannot run the AI. Try a recent Chrome or Edge on a computer.';return}
+ show(chat);busy=true;$('note').textContent='Getting ready…';let note='';
+ const out=el('p','','m assistant');$('log').append(out);
+ try{
+  if(!engine){const{CreateMLCEngine}=await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm');
+   engine=await CreateMLCEngine(MODEL,{initProgressCallback:p=>$('note').textContent=p.text})}
+  $('note').textContent='Thinking…';$('stop').hidden=false;
+  const system=`You are ${data.ai}, a helpful assistant. Style: ${data.style} If unsure, say so.`+($('code').checked?' You are helping with code. Put all code in fenced blocks that name the language. For web pages, give one complete HTML file. Explain briefly.':'')+(data.memory?` Remember about the user: ${data.memory}`:'');
+  const stream=await engine.chat.completions.create({messages:[{role:'system',content:system},...chat.messages.slice(-6)],stream:true,temperature:0.4,max_tokens:700});
+  for await(const part of stream){out.textContent+=part.choices[0]?.delta.content||'';$('log').scrollTop=1e9}
+  if(out.textContent)chat.messages.push({role:'assistant',content:out.textContent});
+ }catch(x){console.error(x);note='The AI could not run on this device. Reload the page and try again.';engine=null}
+ busy=false;$('stop').hidden=true;$('note').textContent=note;save();show(chat)}
+$('send').onsubmit=e=>{e.preventDefault();const text=$('text').value.trim();if(!text||busy)return;
+ if(!chat){chat={title:text.slice(0,40),messages:[]};data.chats.unshift(chat)}
+ chat.messages.push({role:'user',content:text});save();$('text').value='';run()};
+$('stop').onclick=()=>engine?.interruptGenerate();
+$('find').oninput=list;
+$('file').onclick=()=>$('pick').click();
+$('pick').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();$('text').value+=`\nFile ${f.name}:\n${t.slice(0,3000)}`;if(t.length>3000)$('note').textContent='Only the start of the file was added.';e.target.value=''};
+$('mic').onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){$('note').textContent='Voice input does not work in this browser.';return}
+ const r=new R();r.onresult=e=>$('text').value+=e.results[0][0].transcript;r.onerror=()=>$('note').textContent='Could not hear you. Check microphone permission.';r.start()};
+$('ren').onclick=()=>{const t=prompt('New name',chat.title)?.trim();if(t&&!busy){chat.title=t.slice(0,40);save();list()}};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([chat.messages.map(m=>m.role+': '+m.content).join('\n\n')]));a.download='chat.txt';a.click();URL.revokeObjectURL(a.href)};
+$('text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('send').requestSubmit()}};
+$('new').onclick=()=>show(null);$('side').onclick=()=>$('app').classList.toggle('closed');
+$('gear').onclick=()=>{if(busy)return;for(const k of ['ai','style','memory'])$(k).value=data[k];view(true)};
+$('save').onclick=()=>{for(const k of ['ai','style','memory'])data[k]=$(k).value.trim();save();show(chat)};
+$('del').onclick=()=>{if(busy||!confirm('Delete this chat?'))return;data.chats=data.chats.filter(x=>x!==chat);save();show(null)};
+show(null);
+
+// Paste your Firebase web app config here to turn on sign-in, for example {apiKey:'...',authDomain:'...',projectId:'...',appId:'...'}
+const CONFIG={apiKey:"AIzaSyAJu0MDv6UeywOkvuA7-qijyzVynex9DgU",authDomain:"lantern-9c0f6.firebaseapp.com",projectId:"lantern-9c0f6",appId:"1:227624261205:web:3c92f54855cdf29ec2a6dc"};
+const say=t=>$('msg').textContent=t,off=()=>say('Sign-in is not set up yet. You can continue without an account.');
+$('guest').onclick=()=>$('login').hidden=true;
+$('google').onclick=off;$('mail').onsubmit=e=>{e.preventDefault();off()};
+$('out').onclick=()=>location.reload();
+if(CONFIG)try{
+ const base='https://www.gstatic.com/firebasejs/13.4.0/';
+ const{initializeApp}=await import(base+'firebase-app.js'),F=await import(base+'firebase-auth.js');
+ const auth=F.getAuth(initializeApp(CONFIG));
+ const fail=x=>{console.error(x);say('Sign-in failed. Please try again.')};
+ F.onAuthStateChanged(auth,u=>{if(!u)return;KEY='lantern:'+u.uid;chat=null;load();show(null);$('login').hidden=true});
+ $('google').onclick=()=>F.signInWithPopup(auth,new F.GoogleAuthProvider()).catch(fail);
+ $('mail').onsubmit=async e=>{e.preventDefault();const email=$('email').value;
+  try{await F.sendSignInLinkToEmail(auth,email,{url:location.origin+location.pathname,handleCodeInApp:true});localStorage.setItem('lantern-email',email);say('Check your email for the sign-in link.')}catch(x){fail(x)}};
+ $('out').onclick=async()=>{await F.signOut(auth);location.reload()};
+ if(F.isSignInWithEmailLink(auth,location.href)){const email=localStorage.getItem('lantern-email')||prompt('Enter your email again');
+  if(email)F.signInWithEmailLink(auth,email,location.href).then(()=>history.replaceState(null,'',location.pathname)).catch(fail)}
+}catch(x){console.error(x);say('Sign-in could not load. You can continue without an account.')}
+</script></html>
