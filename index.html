@@ -33,15 +33,15 @@ pre{background:#161616;color:#eee;padding:.75rem;border-radius:10px;overflow:aut
 <button id="guest">Continue without an account</button><p id="msg" role="status"></p></div>
 <div id="app"><nav><h1><svg aria-hidden="true"><use href="#logo"/></svg>Lantern</h1><button id="new" class="go">New chat</button><input id="find" type="search" placeholder="Search chats" aria-label="Search chats"><div id="list" style="display:contents"></div><button id="gear">Settings and memory</button><button id="out">Sign out</button></nav>
 <main><button id="side" aria-label="Show or hide sidebar">☰</button>
-<div id="panel" hidden><h2>Settings</h2><label>AI name<input id="ai" maxlength="30"></label><label>Personality<textarea id="style" rows="3" maxlength="500"></textarea></label>
+<div id="panel" hidden><h2>Settings</h2><label>AI model<select id="model"><option value="Llama-3.2-1B-Instruct-q4f32_1-MLC">Fast (works on more computers)</option><option value="Qwen2.5-1.5B-Instruct-q4f32_1-MLC">Better (bigger download)</option><option value="Llama-3.2-3B-Instruct-q4f32_1-MLC">Biggest (needs a strong computer)</option></select></label><label>AI name<input id="ai" maxlength="30"></label><label>Personality<textarea id="style" rows="3" maxlength="500"></textarea></label>
 <label>Memory, one thing per line<textarea id="memory" rows="5" maxlength="2000"></textarea></label><button id="save" class="go">Save</button>
 <p>Chats and settings stay in this browser. Nothing is sent to the site owner. The Speak button may send your voice to your browser maker to turn it into text.</p></div>
 <div id="log"></div><p id="note" role="status">The first message downloads the AI model (a large file, so use Wi-Fi). This small AI can be wrong.</p>
 <form id="send"><textarea id="text" rows="2" aria-label="Message" placeholder="Write a message" required></textarea><button class="go" aria-label="Send">↑</button></form>
 <div id="tools"><label><input type="checkbox" id="code"> Code mode</label><button id="stop" hidden>Stop</button><button id="file">Attach text file</button><button id="mic">Speak</button><button id="ren">Rename</button><button id="exp">Download chat</button><button id="del" hidden>Delete this chat</button></div><input id="pick" type="file" accept=".txt,.md,.py,.lua,.js,.html,.css,.json,.csv" hidden></main></div>
 <script type="module">
-const $=id=>document.getElementById(id),MODEL='Llama-3.2-1B-Instruct-q4f32_1-MLC';
-let data={chats:[],ai:'Lantern',style:'Friendly and clear.',memory:''},chat=null,engine=null,busy=false;
+const $=id=>document.getElementById(id),MODEL='Llama-3.2-1B-Instruct-q4f32_1-MLC';let loaded='';
+let data={chats:[],ai:'Lantern',style:'Friendly and clear.',memory:'',model:MODEL},chat=null,engine=null,busy=false;
 let KEY='lantern';const blank={...data};
 function load(){try{data={...blank,chats:[],...JSON.parse(localStorage.getItem(KEY))}}catch{}}
 load();
@@ -73,10 +73,11 @@ async function run(){
  show(chat);busy=true;$('note').textContent='Getting ready…';let note='';
  const out=el('p','','m assistant');$('log').append(out);
  try{
+  if(engine&&loaded!==data.model){await engine.unload();engine=null}
   if(!engine){const{CreateMLCEngine}=await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm');
-   engine=await CreateMLCEngine(MODEL,{initProgressCallback:p=>$('note').textContent=p.text})}
+   loaded=data.model;engine=await CreateMLCEngine(loaded,{initProgressCallback:p=>$('note').textContent=p.text})}
   $('note').textContent='Thinking…';$('stop').hidden=false;
-  const system=`You are ${data.ai}, a helpful assistant. Style: ${data.style} If unsure, say so.`+($('code').checked?' You are helping with code. Put all code in fenced blocks that name the language. For web pages, give one complete HTML file. Explain briefly.':'')+(data.memory?` Remember about the user: ${data.memory}`:'');
+  const system=`You are ${data.ai}, a helpful assistant. Style: ${data.style} Today is ${new Date().toDateString()}. Answer the question directly. For math and logic, work step by step and check the result. If you are not sure, say so. Never make up facts.`+($('code').checked?' You are helping with code. Put all code in fenced blocks that name the language. For web pages, give one complete HTML file. Explain briefly.':'')+(data.memory?` Remember about the user: ${data.memory}`:'');
   const stream=await engine.chat.completions.create({messages:[{role:'system',content:system},...chat.messages.slice(-6)],stream:true,temperature:0.4,max_tokens:700});
   for await(const part of stream){out.textContent+=part.choices[0]?.delta.content||'';$('log').scrollTop=1e9}
   if(out.textContent)chat.messages.push({role:'assistant',content:out.textContent});
@@ -95,8 +96,8 @@ $('ren').onclick=()=>{const t=prompt('New name',chat.title)?.trim();if(t&&!busy)
 $('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([chat.messages.map(m=>m.role+': '+m.content).join('\n\n')]));a.download='chat.txt';a.click();URL.revokeObjectURL(a.href)};
 $('text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('send').requestSubmit()}};
 $('new').onclick=()=>show(null);$('side').onclick=()=>$('app').classList.toggle('closed');
-$('gear').onclick=()=>{if(busy)return;for(const k of ['ai','style','memory'])$(k).value=data[k];view(true)};
-$('save').onclick=()=>{for(const k of ['ai','style','memory'])data[k]=$(k).value.trim();save();show(chat)};
+$('gear').onclick=()=>{if(busy)return;for(const k of ['model','ai','style','memory'])$(k).value=data[k];view(true)};
+$('save').onclick=()=>{for(const k of ['model','ai','style','memory'])data[k]=$(k).value.trim();save();show(chat)};
 $('del').onclick=()=>{if(busy||!confirm('Delete this chat?'))return;data.chats=data.chats.filter(x=>x!==chat);save();show(null)};
 show(null);
 
